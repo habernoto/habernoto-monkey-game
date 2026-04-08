@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Jacked Monkey World</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { overflow:hidden; background:#5A9B50; }
+#overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); z-index:20; }
+#msg { color:#fff; background:rgba(0,0,0,.6); padding:28px 38px; border-radius:14px; text-align:center; min-width:320px; }
+.title { font:900 28px/1.3 Impact,Arial,sans-serif; text-shadow:0 2px 14px rgba(0,0,0,.9); margin-bottom:18px; letter-spacing:1px; }
+.myid-row { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:12px; font:14px Arial; }
+.copy-btn { background:#4a8; border:none; color:#fff; padding:4px 10px; border-radius:6px; cursor:pointer; font:bold 13px Arial; }
+.copy-btn:hover { background:#3b7; }
+.or-row { color:rgba(255,255,255,.5); font:13px Arial; margin:8px 0; }
+.solo-btn { background:#2a7; border:none; color:#fff; padding:9px 26px; border-radius:8px; font:bold 15px Arial; cursor:pointer; margin-top:2px; }
+.solo-btn:hover { background:#3b8; }
+#peer-status { font:13px Arial; margin-top:8px; min-height:18px; opacity:.8; }
+#bars { position:fixed; top:14px; left:14px; pointer-events:none; z-index:10; }
+.brow { display:flex; align-items:center; margin-bottom:7px; }
+.blbl { color:#fff; font:bold 11px Arial; text-shadow:1px 1px 3px #000; width:58px; }
+.bbg  { width:148px; height:14px; background:rgba(0,0,0,.55); border-radius:7px; overflow:hidden; border:1px solid rgba(255,255,255,.2); }
+.bfil { height:100%; border-radius:7px; transition:width .15s; }
+#hpb  { background:linear-gradient(90deg,#b03030,#e74c3c); width:100%; }
+#fdb  { background:linear-gradient(90deg,#c07d10,#f1c40f); width:100%; }
+#spb  { background:linear-gradient(90deg,#1a5fa8,#3498db); width:100%; }
+#armorInd { color:#fff; font:bold 12px Arial; text-shadow:1px 1px 3px #000; margin-top:4px; display:none; }
+#catHpBar { position:fixed; top:14px; left:50%; transform:translateX(-50%); display:none; text-align:center; z-index:10; pointer-events:none; }
+#catHpLabel { color:#ff4444; font:900 13px Arial; text-shadow:0 1px 4px #000; margin-bottom:3px; }
+#catHpBg { width:270px; height:18px; background:rgba(0,0,0,.6); border-radius:9px; overflow:hidden; border:2px solid #f44; }
+#catHpFill { height:100%; background:linear-gradient(90deg,#880000,#ff2222); border-radius:9px; width:100%; transition:width .15s; }
+#hud { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,.75); font:12px Arial; text-shadow:0 1px 3px #000; pointer-events:none; z-index:10; white-space:nowrap; text-align:center; }
+#hint { position:fixed; bottom:160px; left:50%; transform:translateX(-50%); color:#fff; font:bold 14px Arial; text-shadow:0 2px 6px #000; background:rgba(0,0,0,.48); padding:5px 16px; border-radius:18px; pointer-events:none; z-index:10; display:none; white-space:nowrap; }
+#poopui { position:fixed; top:50%; right:18px; transform:translateY(-50%); color:#fff; font:bold 13px Arial; text-shadow:0 2px 6px #000; background:rgba(70,35,5,.75); padding:7px 15px; border-radius:16px; pointer-events:none; z-index:10; display:none; }
+#popup { position:fixed; top:28%; left:50%; transform:translateX(-50%); color:#fff; font:900 22px Impact,Arial; text-shadow:0 2px 10px #000; pointer-events:none; z-index:10; opacity:0; transition:opacity .3s; text-align:center; }
+#kills { position:fixed; top:14px; right:14px; color:#fff; font:bold 15px Arial; text-shadow:1px 1px 4px #000; pointer-events:none; z-index:10; display:none; }
+#netstatus { position:fixed; top:52px; left:50%; transform:translateX(-50%); color:#fff; font:bold 13px Arial; text-shadow:0 1px 4px #000; background:rgba(0,0,0,.45); padding:4px 14px; border-radius:14px; pointer-events:none; z-index:10; display:none; }
+#death { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(140,0,0,.6); z-index:30; }
+#deathmsg { color:#fff; text-align:center; font:900 60px/1.2 Impact,Arial; text-shadow:0 4px 20px #000; }
+#deathmsg p { font:18px Arial; margin-top:10px; font-weight:normal; }
+#crosshair { position:fixed; top:50%; left:50%; width:0; height:0; pointer-events:none; z-index:15; display:none; }
+.ch-l { position:absolute; width:9px; height:2px; background:rgba(255,255,255,.92); box-shadow:0 0 4px rgba(0,0,0,.9); top:-1px; right:5px; }
+.ch-r { position:absolute; width:9px; height:2px; background:rgba(255,255,255,.92); box-shadow:0 0 4px rgba(0,0,0,.9); top:-1px; left:5px; }
+.ch-t { position:absolute; width:2px; height:9px; background:rgba(255,255,255,.92); box-shadow:0 0 4px rgba(0,0,0,.9); left:-1px; bottom:5px; }
+.ch-b { position:absolute; width:2px; height:9px; background:rgba(255,255,255,.92); box-shadow:0 0 4px rgba(0,0,0,.9); left:-1px; top:5px; }
+.ch-dot { position:absolute; width:3px; height:3px; background:#fff; border-radius:50%; top:-1.5px; left:-1.5px; }
+#inventory { position:fixed; bottom:72px; left:50%; transform:translateX(-50%); display:none; flex-direction:row; gap:8px; z-index:10; }
+.inv-slot { position:relative; width:70px; height:70px; background:rgba(0,0,0,.65); border:2px solid rgba(255,255,255,.3); border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; pointer-events:none; transition:border-color .15s,background .15s; }
+.inv-slot.active { border-color:#FFD700; background:rgba(255,215,0,.2); box-shadow:0 0 14px rgba(255,215,0,.55); }
+.inv-slot.locked { opacity:.38; filter:grayscale(.8); }
+.inv-icon { font-size:24px; line-height:1.1; }
+.inv-label { font:bold 9px Arial; letter-spacing:.5px; margin-top:2px; }
+.inv-key { position:absolute; top:3px; left:5px; font:bold 11px Arial; color:#FFD700; }
+.inv-sub { font:8px Arial; color:#f99; margin-top:1px; }
+/* Crafting menu */
+#craftmenu { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.58); z-index:25; }
+#craftpanel { background:rgba(18,10,4,.94); border:2px solid rgba(255,200,100,.3); border-radius:16px; padding:26px 34px; min-width:340px; color:#fff; }
+.craft-title { font:900 22px Impact,Arial; color:#FFD700; text-shadow:0 2px 8px #000; margin-bottom:16px; text-align:center; letter-spacing:1px; }
+.craft-resource { font:bold 15px Arial; margin-bottom:16px; text-align:center; color:#ccc; }
+.craft-resource span { color:#FFD700; font-size:18px; }
+.craft-item { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:13px 16px; margin-bottom:10px; cursor:pointer; transition:background .15s; }
+.craft-item:hover { background:rgba(255,255,255,.18); }
+.craft-item-name { font:bold 14px Arial; margin-bottom:4px; }
+.craft-item-desc { font:12px Arial; color:#aaa; margin-bottom:5px; }
+.craft-item-cost { font:bold 11px Arial; color:#FFD700; }
+.craft-status { font:11px Arial; color:#4f4; margin-top:4px; min-height:14px; }
+.craft-close { text-align:center; font:12px Arial; color:rgba(255,255,255,.4); margin-top:16px; }
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <div id="msg">
+    <div class="title">&#x1F98D; JACKED MONKEY WORLD</div>
+    <div id="connect-panel">
+      <div style="font:14px Arial;color:rgba(255,255,255,.75);margin-bottom:8px;">Share this link to play with a friend:</div>
+      <div class="myid-row">
+        <span id="share-url" style="font:bold 12px monospace;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:6px;word-break:break-all;max-width:280px;display:inline-block;"></span>
+        <button class="copy-btn" onclick="copyShareUrl()">&#x1F4CB; Copy</button>
+      </div>
+      <div class="or-row">&#x2014; or &#x2014;</div>
+      <button class="solo-btn" onclick="startSolo()">&#x25B6; Play Solo</button>
+      <div id="peer-status"></div>
+    </div>
+  </div>
+</div>
+
+<div id="bars">
+  <div class="brow"><span class="blbl">&#x2764; HP</span><div class="bbg"><div class="bfil" id="hpb"></div></div></div>
+  <div class="brow"><span class="blbl">&#x1F34C; FOOD</span><div class="bbg"><div class="bfil" id="fdb"></div></div></div>
+  <div class="brow"><span class="blbl">&#x26A1; SPRINT</span><div class="bbg"><div class="bfil" id="spb"></div></div></div>
+  <div id="armorInd">&#x1FAA8; ARMOR: <span id="armorHpDisp">2</span>/2 hits</div>
+</div>
+
+<div id="catHpBar">
+  <div id="catHpLabel">&#x1F408; BOSS CAT &mdash; <span id="catHpNum">50</span>/50 HP</div>
+  <div id="catHpBg"><div id="catHpFill"></div></div>
+</div>
+
+<div id="crosshair">
+  <div class="ch-l"></div><div class="ch-r"></div>
+  <div class="ch-t"></div><div class="ch-b"></div>
+  <div class="ch-dot"></div>
+</div>
+
+<div id="hud">WASD&#xB7;Move &nbsp; SHIFT&#xB7;Sprint &nbsp; SPACE&#xB7;Jump &nbsp; G&#xB7;Climb &nbsp; RClick&#xB7;Grab Poop &nbsp; LClick&#xB7;Throw &nbsp; E&#xB7;Pickup &nbsp; TAB&#xB7;Craft</div>
+<div id="hint"></div>
+<div id="poopui">&#x1F4A9; Aimed &mdash; Click to throw!</div>
+
+<div id="inventory">
+  <div class="inv-slot active" id="slot1">
+    <span class="inv-key">1</span>
+    <span class="inv-icon">&#x1F4A9;</span>
+    <span class="inv-label">POOP</span>
+  </div>
+  <div class="inv-slot locked" id="slot2">
+    <span class="inv-key">2</span>
+    <span class="inv-icon">&#x1F528;</span>
+    <span class="inv-label">HAMMER</span>
+    <span class="inv-sub" id="hammer-sub">10 kills</span>
+  </div>
+  <div class="inv-slot locked" id="slot3">
+    <span class="inv-key">3</span>
+    <span class="inv-icon">&#x1F4A8;</span>
+    <span class="inv-label">REGGIE</span>
+    <span class="inv-sub" id="reggie-sub">Cat drop</span>
+  </div>
+</div>
+
+<div id="popup"></div>
+<div id="kills">&#x1F480; Kills: 0</div>
+<div id="netstatus"></div>
+<div id="death"><div id="deathmsg">YOU DIED &#x1F480;<p>Respawning...</p></div></div>
+
+<div id="craftmenu">
+  <div id="craftpanel">
+    <div class="craft-title">&#x1F6E0; CRAFTING</div>
+    <div class="craft-resource">&#x1FAA8; Wood: <span id="wood-count">0</span></div>
+    <div class="craft-item" onclick="craftArmor()">
+      <div class="craft-item-name">&#x1FAA8; Wood Armor</div>
+      <div class="craft-item-desc">Absorbs 2 poop hits. Does NOT protect from cat grab (instant kill).</div>
+      <div class="craft-item-cost">Cost: 5 Wood per set</div>
+      <div class="craft-status" id="craft-armor-status"></div>
+    </div>
+    <div class="craft-close">Press TAB to close</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+<script>
+'use strict';
+
+// ─── RENDERER ───────────────────────────────────────────────────────────────
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+// ─── SCENE & CAMERA ─────────────────────────────────────────────────────────
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87CEEB);
+scene.fog=new THREE.FogExp2(0xA8DCA8,0.0048);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,500);
+
+// ─── LIGHTING ───────────────────────────────────────────────────────────────
+const sun=new THREE.DirectionalLight(0xFFF5D0,1.5);
+sun.position.set(120,200,100);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=0.5;sun.shadow.camera.far=400;
+sun.shadow.camera.left=-160;sun.shadow.camera.right=160;sun.shadow.camera.top=160;sun.shadow.camera.bottom=-160;
+sun.shadow.bias=-0.0004;
+scene.add(sun);scene.add(sun.target);
+scene.add(new THREE.HemisphereLight(0x88CCFF,0x44AA33,0.70));
+const fill=new THREE.DirectionalLight(0xCCE8FF,0.25);fill.position.set(-80,40,-70);scene.add(fill);
+
+// ─── TERRAIN ────────────────────────────────────────────────────────────────
+function th(x,z){return Math.sin(x*.018)*4.2+Math.cos(z*.022)*3.6+Math.sin((x+z)*.033)*2.0+Math.sin(x*.065)*.9+Math.cos(z*.07+.4)*.7;}
+const gGeo=new THREE.PlaneGeometry(1000,1000,140,140);
+{const pos=gGeo.attributes.position;for(let i=0;i<pos.count;i++)pos.setZ(i,th(pos.getX(i),-pos.getY(i)));gGeo.computeVertexNormals();}
+const ground=new THREE.Mesh(gGeo,new THREE.MeshLambertMaterial({color:0x3CBB43}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// ─── CLOUDS ─────────────────────────────────────────────────────────────────
+const cloudMat=new THREE.MeshLambertMaterial({color:0xFFFFFF,transparent:true,opacity:.88});
+for(let i=0;i<18;i++){
+  const cg=new THREE.Group();
+  for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(4+Math.random()*4,7,5),cloudMat);b.position.set(j*5.5+Math.random()*3-1,Math.random()*4,Math.random()*4);cg.add(b);}
+  cg.position.set((Math.random()-.5)*500,65+Math.random()*35,(Math.random()-.5)*500);scene.add(cg);
+}
+
+// ─── BANANA TREES ───────────────────────────────────────────────────────────
+const treeData=[];
+const TRUNK_MAT=new THREE.MeshLambertMaterial({color:0x5A6B20});
+const RING_MAT=new THREE.MeshLambertMaterial({color:0x6A7B2A});
+const LEAF_MAT_A=new THREE.MeshLambertMaterial({color:0x22BB22,side:THREE.DoubleSide});
+const LEAF_MAT_B=new THREE.MeshLambertMaterial({color:0x168A16,side:THREE.DoubleSide});
+const BANANA_MAT=new THREE.MeshLambertMaterial({color:0xFFE135});
+const BSTEM_MAT=new THREE.MeshLambertMaterial({color:0x3A6018});
+const LEAF_BOX=new THREE.BoxGeometry(1,0.06,1);
+
+function mkBananaTree(x,z,s){
+  const g=new THREE.Group();
+  const tH=(11.0+Math.random()*8.0)*s,tR=(0.17+Math.random()*0.08)*s;
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(tR*.72,tR*1.1,tH,10),TRUNK_MAT);
+  trunk.position.y=tH*.5;trunk.rotation.z=(Math.random()-.5)*.18;trunk.castShadow=true;g.add(trunk);
+  for(let i=0;i<9;i++){const ring=new THREE.Mesh(new THREE.CylinderGeometry(tR+.025,tR+.025,.10,10),RING_MAT);ring.position.y=tH*.10*i+.4;g.add(ring);}
+  for(let i=0;i<8;i++){
+    const ang=(i/8)*Math.PI*2,lLen=(3.8+Math.random()*2.8)*s,lW=0.30*s;
+    const lg=new THREE.Group();lg.position.set(0,tH+.2,0);lg.rotation.y=ang;lg.rotation.x=-0.50-Math.random()*.30;
+    const leaf=new THREE.Mesh(LEAF_BOX,i%2===0?LEAF_MAT_A:LEAF_MAT_B);leaf.scale.set(lW,.06*s,lLen);leaf.position.z=lLen*.5;leaf.castShadow=true;lg.add(leaf);
+    g.add(lg);
+  }
+  const bunchGroup=new THREE.Group();bunchGroup.position.set(.28*s,tH-.9*s,0);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.03,.05,.90,6),BSTEM_MAT);stem.position.y=-.45;bunchGroup.add(stem);
+  for(let row=0;row<3;row++)for(let i=0;i<6;i++){
+    const a=(i/6)*Math.PI*2;
+    const ban=new THREE.Mesh(new THREE.SphereGeometry(.092,7,5),BANANA_MAT);
+    ban.scale.set(.48,1.85*s,.48);ban.position.set(Math.cos(a)*.26*s,-.4-row*.30,Math.sin(a)*.26*s);
+    ban.rotation.y=a;ban.rotation.z=-.62;ban.castShadow=true;bunchGroup.add(ban);
+  }
+  g.add(bunchGroup);
+  const baseY=th(x,z);g.position.set(x,baseY,z);
+  const td={x,z,baseY,height:tH,trunkR:Math.max(.90,tR+.65*s),bunchGroup,
+    collected:false,respawnTimer:0,group:g,hits:0,maxHits:5,broken:false,woodPickup:null};
+  treeData.push(td);
+  return g;
+}
+for(let i=0;i<160;i++){const a=Math.random()*Math.PI*2,d=14+Math.random()*250;scene.add(mkBananaTree(Math.cos(a)*d,Math.sin(a)*d,.4+Math.random()*1.6));}
+
+// ─── GRASS ──────────────────────────────────────────────────────────────────
+{
+  const bGeo=new THREE.PlaneGeometry(.14,.44);bGeo.translate(0,.22,0);
+  const bMat=new THREE.MeshLambertMaterial({color:0x52C244,side:THREE.DoubleSide});
+  const COUNT=7000;const im=new THREE.InstancedMesh(bGeo,bMat,COUNT*2);const d=new THREE.Object3D();
+  for(let i=0;i<COUNT;i++){const gx=(Math.random()-.5)*220,gz=(Math.random()-.5)*220,gy=th(gx,gz);for(let p=0;p<2;p++){d.position.set(gx,gy,gz);d.rotation.y=Math.random()*Math.PI+p*Math.PI*.5;d.scale.setScalar(.65+Math.random()*.85);d.updateMatrix();im.setMatrixAt(i*2+p,d.matrix);}}
+  im.instanceMatrix.needsUpdate=true;scene.add(im);
+}
+
+// ─── MONKEY BUILDER ─────────────────────────────────────────────────────────
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const S=(r,ws=9,hs=7)=>new THREE.SphereGeometry(r,ws,hs);
+const C=(rt,rb,h,s=8)=>new THREE.CylinderGeometry(rt,rb,h,s);
+
+function buildMonkey(furHex,darkHex,faceHex){
+  const FUR_=new THREE.MeshLambertMaterial({color:furHex||0x7B5230});
+  const DRK_=new THREE.MeshLambertMaterial({color:darkHex||0x3A2010});
+  const FCE_=new THREE.MeshLambertMaterial({color:faceHex||0xD4A070});
+  const BLY_=new THREE.MeshLambertMaterial({color:0xC89060});
+  const EYE_=new THREE.MeshLambertMaterial({color:0x080808});
+  const WHT_=new THREE.MeshLambertMaterial({color:0xF8F8F8});
+  function M(geo,mat){const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m;}
+  const root=new THREE.Group();
+  function mkLeg(xOff){
+    const thigh=new THREE.Group();thigh.position.set(xOff,1.25,0);
+    const tm=M(C(.21,.27,.66,8),FUR_);tm.position.y=-.33;thigh.add(tm);
+    const quad=M(S(.22,8,6),FUR_);quad.position.set(0,-.22,.12);quad.scale.set(.85,1.0,.78);thigh.add(quad);
+    const shin=new THREE.Group();shin.position.y=-.66;
+    const sm=M(C(.14,.20,.58,8),FUR_);sm.position.y=-.29;shin.add(sm);
+    const foot=M(B(.27,.22,.50),DRK_);foot.position.set(0,-.57,.12);shin.add(foot);
+    thigh.add(shin);root.add(thigh);return{thigh,shin};
+  }
+  const LL=mkLeg(-.36),RL=mkLeg(.36);
+  const pelvis=M(B(.84,.40,.64),FUR_);pelvis.position.set(0,1.38,0);root.add(pelvis);
+  const tg=new THREE.Group();tg.position.set(0,1.55,0);root.add(tg);
+  const abs=M(B(.94,.54,.76),FUR_);abs.position.set(0,.09,0);tg.add(abs);
+  const belly=M(B(.62,.50,.14),BLY_);belly.position.set(0,.09,.34);tg.add(belly);
+  const chest=M(B(1.52,.72,.88),FUR_);chest.position.set(0,.64,0);tg.add(chest);
+  for(const sx of[-1,1]){
+    const pec=M(S(.32,8,6),FUR_);pec.position.set(sx*.38,.68,.42);pec.scale.set(.95,.84,.72);tg.add(pec);
+    const lat=M(S(.29,8,6),FUR_);lat.position.set(sx*.74,.45,0);lat.scale.set(.78,1.06,.72);tg.add(lat);
+    const trap=M(S(.28,8,6),FUR_);trap.position.set(sx*.58,1.01,-.04);trap.scale.set(.92,.72,.82);tg.add(trap);
+  }
+  function mkArm(xOff){
+    const shoulder=new THREE.Group();shoulder.position.set(xOff,.97,0);
+    const cap=M(S(.30,8,6),FUR_);cap.scale.x=1.12;shoulder.add(cap);
+    const ua=M(C(.19,.24,.90,8),FUR_);ua.position.y=-.45;shoulder.add(ua);
+    const bic=M(S(.23,8,6),FUR_);bic.position.set(0,-.32,.11);bic.scale.set(.85,1.14,.78);shoulder.add(bic);
+    const elbow=new THREE.Group();elbow.position.y=-.90;
+    const fa=M(C(.13,.19,.78,8),FUR_);fa.position.y=-.39;elbow.add(fa);
+    const hand=M(B(.28,.22,.40),DRK_);hand.position.set(0,-.84,.07);elbow.add(hand);
+    shoulder.add(elbow);tg.add(shoulder);return{shoulder,elbow};
+  }
+  const LA=mkArm(-.92),RA=mkArm(.92);
+  const neck=M(C(.21,.29,.32,8),FUR_);neck.position.set(0,1.36,.06);tg.add(neck);
+  const hg=new THREE.Group();hg.position.set(0,1.63,.06);tg.add(hg);
+  const skull=M(S(.46,12,10),FUR_);skull.scale.set(1,1.06,1);hg.add(skull);
+  const brow=M(B(.84,.17,.28),DRK_);brow.position.set(0,.24,.32);hg.add(brow);
+  const snout=M(B(.44,.34,.42),FCE_);snout.position.set(0,-.10,.38);hg.add(snout);
+  for(const nx of[-.10,.10]){const n=M(S(.069,6,5),DRK_);n.position.set(nx,-.07,.56);hg.add(n);}
+  for(const ex of[-.18,.18]){
+    const w=M(S(.070,7,6),WHT_);w.position.set(ex,.20,.41);hg.add(w);
+    const p=M(S(.054,6,5),EYE_);p.position.set(ex,.20,.45);hg.add(p);
+  }
+  for(const ex of[-1,1]){const ear=M(S(.16,8,6),FCE_);ear.position.set(ex*.47,.09,-.02);ear.scale.set(.56,1,.46);hg.add(ear);}
+  return{root,tg,hg,leftThigh:LL.thigh,leftShin:LL.shin,rightThigh:RL.thigh,rightShin:RL.shin,leftShoulder:LA.shoulder,leftElbow:LA.elbow,rightShoulder:RA.shoulder,rightElbow:RA.elbow};
+}
+
+const mk=buildMonkey(0x7B5230,0x3A2010,0xD4A070);scene.add(mk.root);
+const remoteMk=buildMonkey(0x8B1A00,0x4A0800,0xD4856A);remoteMk.root.position.set(9999,9999,9999);scene.add(remoteMk.root);
+
+// ─── POOP MESH ──────────────────────────────────────────────────────────────
+const POOP_MAT=new THREE.MeshLambertMaterial({color:0x3E1F08});
+function mkPoopMesh(){
+  const g=new THREE.Group();
+  for(const[px,py,pz,r] of[[0,0,0,.19],[.09,.18,0,.15],[-.04,.33,0,.12],[.03,.46,0,.09],[0,.57,0,.06]]){
+    const s=new THREE.Mesh(new THREE.SphereGeometry(r,9,7),POOP_MAT);s.position.set(px,py,pz);g.add(s);
+  }
+  g.rotation.y=Math.random()*Math.PI*2;
+  return g;
+}
+
+// ─── HAMMER MESH ────────────────────────────────────────────────────────────
+const HDL_MAT=new THREE.MeshLambertMaterial({color:0x6B3A0A});
+const HHEAD_MAT=new THREE.MeshLambertMaterial({color:0x909090});
+const HBAND_MAT=new THREE.MeshLambertMaterial({color:0x2A2A2A});
+function mkHammerMesh(){
+  const g=new THREE.Group();
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,2.8,10),HDL_MAT);g.add(handle);
+  for(let i=0;i<5;i++){const band=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.07,10),HBAND_MAT);band.position.y=-1.0+i*.38;g.add(band);}
+  const head=new THREE.Mesh(new THREE.BoxGeometry(2.0,.90,.90),HHEAD_MAT);head.position.y=1.65;g.add(head);
+  const fL=new THREE.Mesh(new THREE.BoxGeometry(.07,.87,.87),HBAND_MAT);fL.position.set(1.04,1.65,0);g.add(fL);
+  const fR=new THREE.Mesh(new THREE.BoxGeometry(.07,.87,.87),HBAND_MAT);fR.position.set(-1.04,1.65,0);g.add(fR);
+  return g;
+}
+
+// ─── WOOD LOG MESH ──────────────────────────────────────────────────────────
+const WOOD_MAT=new THREE.MeshLambertMaterial({color:0x7A5C2E});
+const BARK_MAT=new THREE.MeshLambertMaterial({color:0x5A3D18});
+function mkWoodMesh(){
+  const g=new THREE.Group();
+  const log=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,1.2,8),WOOD_MAT);
+  log.rotation.z=Math.PI/2;g.add(log);
+  const ring1=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.06,8),BARK_MAT);
+  ring1.rotation.z=Math.PI/2;ring1.position.x=.58;g.add(ring1);
+  const ring2=ring1.clone();ring2.position.x=-.58;g.add(ring2);
+  return g;
+}
+
+// ─── ARMOR PICKUP MESH ──────────────────────────────────────────────────────
+const ARMOR_MAT=new THREE.MeshLambertMaterial({color:0x9B7A22});
+function mkArmorPickupMesh(){
+  const g=new THREE.Group();
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(1.1,.75,.18),ARMOR_MAT);g.add(plate);
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(1.14,.12,.20),WOOD_MAT);strip.position.y=.22;g.add(strip);
+  const strip2=strip.clone();strip2.position.y=-.22;g.add(strip2);
+  const lBracket=new THREE.Mesh(new THREE.BoxGeometry(.12,.75,.22),BARK_MAT);lBracket.position.x=.52;g.add(lBracket);
+  const rBracket=lBracket.clone();rBracket.position.x=-.52;g.add(rBracket);
+  return g;
+}
+
+// ─── CAT BOSS MESH ──────────────────────────────────────────────────────────
+const CAT_FUR=new THREE.MeshLambertMaterial({color:0x909090});
+const CAT_DARK=new THREE.MeshLambertMaterial({color:0x5a5a5a});
+const CAT_BELLY=new THREE.MeshLambertMaterial({color:0xbbbbbb});
+const CAT_EYE=new THREE.MeshLambertMaterial({color:0xFF8C00});
+const CAT_PUPIL=new THREE.MeshLambertMaterial({color:0x111111});
+const CAT_NOSE=new THREE.MeshLambertMaterial({color:0xFF9999});
+const CAT_EAR_IN=new THREE.MeshLambertMaterial({color:0xFFB6C1});
+const CAT_WHISK=new THREE.MeshLambertMaterial({color:0xFFFFFF});
+function buildCat(){
+  function M(geo,mat){const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m;}
+  const g=new THREE.Group();
+  // Body
+  const body=M(new THREE.BoxGeometry(3.2,2.0,4.8),CAT_FUR);body.position.y=2.5;g.add(body);
+  const bellyP=M(new THREE.BoxGeometry(1.8,1.6,4.6),CAT_BELLY);bellyP.position.set(0,2.4,.1);g.add(bellyP);
+  // Head
+  const head=M(new THREE.SphereGeometry(1.55,12,10),CAT_FUR);head.position.set(0,3.9,2.6);head.scale.set(1.05,1,1);g.add(head);
+  // Snout
+  const snout=M(new THREE.BoxGeometry(1.1,.65,.7),CAT_BELLY);snout.position.set(0,3.6,3.9);g.add(snout);
+  const nose=M(new THREE.SphereGeometry(.20,8,6),CAT_NOSE);nose.position.set(0,3.83,4.35);g.add(nose);
+  // Eyes
+  for(const ex of[-0.65,0.65]){
+    const eye=M(new THREE.SphereGeometry(.35,8,6),CAT_EYE);eye.position.set(ex,4.28,3.85);g.add(eye);
+    const pupil=M(new THREE.SphereGeometry(.19,8,6),CAT_PUPIL);pupil.position.set(ex,4.28,4.15);g.add(pupil);
+    const shine=M(new THREE.SphereGeometry(.06,6,5),new THREE.MeshLambertMaterial({color:0xFFFFFF}));shine.position.set(ex+.12,4.38,4.17);g.add(shine);
+  }
+  // Ears
+  for(const ex of[-1,1]){
+    const ear=M(new THREE.ConeGeometry(.55,.95,4),CAT_FUR);ear.position.set(ex*.85,5.2,2.3);ear.rotation.z=ex*.12;g.add(ear);
+    const earIn=M(new THREE.ConeGeometry(.32,.65,4),CAT_EAR_IN);earIn.position.set(ex*.85,5.15,2.28);earIn.rotation.z=ex*.12;g.add(earIn);
+  }
+  // Legs
+  for(const[lx,lz] of[[-1.0,-1.4],[-1.0,1.4],[1.0,-1.4],[1.0,1.4]]){
+    const leg=M(new THREE.CylinderGeometry(.42,.50,2.0,8),CAT_DARK);leg.position.set(lx,1.0,lz);g.add(leg);
+    const paw=M(new THREE.SphereGeometry(.52,8,6),CAT_FUR);paw.position.set(lx,0,lz);paw.scale.set(1,.48,1.18);g.add(paw);
+  }
+  // Tail
+  const tailG=new THREE.Group();tailG.position.set(0,2.8,-2.4);
+  const tail=M(new THREE.CylinderGeometry(.20,.34,3.2,8),CAT_DARK);tail.position.y=-1.0;tail.rotation.x=.82;tailG.add(tail);
+  const tailTip=M(new THREE.SphereGeometry(.28,8,6),CAT_DARK);tailTip.position.set(0,-2.4,2.2);tailG.add(tailTip);
+  g.add(tailG);
+  // Whiskers
+  for(const[wx,wy,wz,wr] of[[-1.0,3.65,4.1,.10],[1.0,3.65,4.1,-.10],[-1.5,3.5,3.9,.06],[1.5,3.5,3.9,-.06]]){
+    const wh=M(new THREE.BoxGeometry(1.5,.045,.045),CAT_WHISK);wh.position.set(wx,wy,wz);wh.rotation.z=wr;g.add(wh);
+  }
+  g.scale.setScalar(1.6);
+  return g;
+}
+
+// ─── REGGIE LITTER PICKUP MESH ──────────────────────────────────────────────
+const REGGIE_MAT=new THREE.MeshLambertMaterial({color:0x8B0000,emissive:new THREE.Color(0x330000)});
+function mkReggieLitterPickupMesh(){
+  const g=new THREE.Group();
+  for(let i=-2;i<=2;i++){
+    const base=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),REGGIE_MAT);base.position.set(i*.38,0,0);g.add(base);
+    const top=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),REGGIE_MAT);top.position.set(i*.38,.22,0);g.add(top);
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),REGGIE_MAT);tip.position.set(i*.38,.38,0);g.add(tip);
+  }
+  return g;
+}
+
+// ─── NPC MONKEYS ────────────────────────────────────────────────────────────
+const npcMonkeys=[];
+const NPC_COLORS=[[0x8B4513,0x2A1505,0xC8946A],[0x5C4033,0x1A0800,0xB8845A],[0xA0522D,0x3A1505,0xD4A070],[0x6B4226,0x2A1508,0xBE8460]];
+for(let i=0;i<8;i++){
+  const a=Math.random()*Math.PI*2,d=18+Math.random()*70;
+  const nx=Math.cos(a)*d,nz=Math.sin(a)*d;
+  const cc=NPC_COLORS[i%4];const mkN=buildMonkey(cc[0],cc[1],cc[2]);scene.add(mkN.root);
+  const npos=new THREE.Vector3(nx,th(nx,nz),nz);mkN.root.position.copy(npos);
+  npcMonkeys.push({mesh:mkN,pos:npos.clone(),heading:Math.random()*Math.PI*2,walkPhase:0,alive:true,respawnTimer:0,wanderTimer:Math.random()*3,wanderAngle:Math.random()*Math.PI*2});
+}
+
+// ─── CAT BOSS INSTANCE ──────────────────────────────────────────────────────
+const catMesh=buildCat();catMesh.visible=false;scene.add(catMesh);
+const cat={
+  mesh:catMesh,pos:new THREE.Vector3(0,0,0),heading:0,alive:false,
+  hp:50,maxHp:50,state:'wander',grabTimer:0,attackCooldown:0,
+  wanderTimer:0,wanderAngle:0,walkPhase:0
+};
+
+// ─── GAME STATE ─────────────────────────────────────────────────────────────
+const P={pos:new THREE.Vector3(0,th(0,0),0),vel:new THREE.Vector3(),heading:0,pitch:.30,walkPhase:0,idlePhase:0,grounded:false,moving:false};
+let health=100,food=100,isDead=false,deathTimer=0;
+let climbing=false,climbTree=null,climbProgress=0,climbAngle=0;
+let heldPoop=null,poopPickingUp=false,poopPickTimer=0;
+const thrownPoops=[];
+let localKills=0,currentWeapon=1;
+let hammerUnlocked=false,hammerMesh=null;
+let hammerSwinging=false,hammerSwingT=0,hammerHitFired=false;
+let cameraShake=0;
+let sprintEnergy=100,sprintExhausted=false;
+let woodCount=0,hasArmor=false,armorHp=0;
+let hasReggieLitter=false,reggieLitterAmmo=50,reggieLitterCooldown=0,reggieUnlimited=false;
+let gameTimer=0,nextCatSpawnTime=300;
+let craftMenuOpen=false,mouseDown=false;
+const armorDrops=[],woodPickups=[],reggieLitterDrops=[];
+const remoteP={pos:new THREE.Vector3(9999,9999,9999),targetPos:new THREE.Vector3(9999,9999,9999),heading:0,walkPhase:0,moving:false,alive:true};
+
+// ─── UI REFS ────────────────────────────────────────────────────────────────
+const hpBar=document.getElementById('hpb'),foodBar=document.getElementById('fdb'),spBar=document.getElementById('spb');
+const hintEl=document.getElementById('hint'),poopUI=document.getElementById('poopui');
+const popupEl=document.getElementById('popup'),deathEl=document.getElementById('death');
+const killsEl=document.getElementById('kills'),netEl=document.getElementById('netstatus');
+const crosshairEl=document.getElementById('crosshair'),inventoryEl=document.getElementById('inventory');
+const armorInd=document.getElementById('armorInd'),armorHpDisp=document.getElementById('armorHpDisp');
+const catHpBar=document.getElementById('catHpBar'),catHpFill=document.getElementById('catHpFill'),catHpNum=document.getElementById('catHpNum');
+const craftMenuEl=document.getElementById('craftmenu');
+const CROSSHAIR_SCREEN_X=0.50, CROSSHAIR_SCREEN_Y=0.50;
+const POOP_SPAWN_DIST=9.0;
+let popT=null;
+function showPopup(t){popupEl.textContent=t;popupEl.style.opacity='1';clearTimeout(popT);popT=setTimeout(()=>popupEl.style.opacity='0',2600);} 
+function syncCrosshairPosition(){crosshairEl.style.left=(CROSSHAIR_SCREEN_X*100)+'%';crosshairEl.style.top=(CROSSHAIR_SCREEN_Y*100)+'%';} 
+function getAimDirection(){const aimPoint=new THREE.Vector3(CROSSHAIR_SCREEN_X*2-1,1-CROSSHAIR_SCREEN_Y*2,0.5).unproject(camera);return aimPoint.sub(camera.position).normalize();} 
+syncCrosshairPosition();
+
+function updateInventoryUI(){
+  document.getElementById('slot1').classList.toggle('active',currentWeapon===1);
+  document.getElementById('slot2').classList.toggle('active',currentWeapon===2&&hammerUnlocked);
+  document.getElementById('slot3').classList.toggle('active',currentWeapon===3&&hasReggieLitter);
+  if(hammerMesh)hammerMesh.visible=(currentWeapon===2&&hammerUnlocked&&!isDead);
+  if(heldPoop&&currentWeapon!==1){scene.remove(heldPoop);heldPoop=null;poopUI.style.display='none';}
+}
+function updateArmorUI(){
+  armorInd.style.display=hasArmor?'block':'none';
+  armorHpDisp.textContent=armorHp;
+}
+function checkKillUnlock(){
+  killsEl.textContent='\u{1F480} Kills: '+localKills;
+  if(localKills>=10&&!hammerUnlocked){
+    hammerUnlocked=true;
+    document.getElementById('slot2').classList.remove('locked');
+    document.getElementById('hammer-sub').textContent='UNLOCKED!';
+    hammerMesh=mkHammerMesh();hammerMesh.visible=false;mk.rightElbow.add(hammerMesh);
+    showPopup('\u{1F528} HAMMER UNLOCKED! Press 2!');
+  } else if(!hammerUnlocked){
+    document.getElementById('hammer-sub').textContent=(10-localKills)+' kills left';
+  }
+}
+function collectBanana(tree){tree.collected=true;tree.bunchGroup.visible=false;tree.respawnTimer=50;food=Math.min(100,food+65);showPopup('\u{1F34C} Banana eaten! +FOOD');}
+function dropArmor(){
+  const am=mkArmorPickupMesh();
+  am.position.set(P.pos.x,th(P.pos.x,P.pos.z)+0.5,P.pos.z);
+  scene.add(am);armorDrops.push({mesh:am,pickedUp:false});
+}
+function die(fromCat){
+  if(isDead)return;
+  // Armor absorbs poop hits (NOT cat grabs)
+  if(hasArmor&&!fromCat){
+    armorHp--;
+    showPopup('\u{1FAA8} Armor absorbed hit! '+armorHp+' durability left');
+    if(armorHp<=0){hasArmor=false;dropArmor();showPopup('\u{1FAA8} Armor destroyed and dropped!');}
+    updateArmorUI();return;
+  }
+  isDead=true;deathTimer=3.5;deathEl.style.display='flex';
+  if(hasArmor){dropArmor();hasArmor=false;armorHp=0;updateArmorUI();}
+  if(conn)sendData({type:'i_died'});
+}
+function respawn(){isDead=false;health=100;food=55;P.pos.set(0,th(0,0),0);P.vel.set(0,0,0);climbing=false;climbTree=null;deathEl.style.display='none';}
+function findNearestTree(max){let n=null,b=max*max;for(const t of treeData){const d=(P.pos.x-t.x)**2+(P.pos.z-t.z)**2;if(d<b){b=d;n=t;}}return n;}
+function craftArmor(){
+  if(hasArmor){document.getElementById('craft-armor-status').textContent='Already wearing armor!';return;}
+  if(woodCount<5){document.getElementById('craft-armor-status').textContent='Need '+(5-woodCount)+' more wood!';return;}
+  woodCount-=5;hasArmor=true;armorHp=2;
+  document.getElementById('wood-count').textContent=woodCount;
+  document.getElementById('craft-armor-status').textContent='\u2713 Crafted! Armor equipped.';
+  updateArmorUI();showPopup('\u{1FAA8} Wood Armor crafted!');
+}
+function spawnCat(){
+  nextCatSpawnTime=gameTimer+300;cat.alive=true;cat.hp=cat.maxHp;cat.state='wander';cat.attackCooldown=0;
+  const angle=Math.random()*Math.PI*2,dist=70+Math.random()*30;
+  cat.pos.set(P.pos.x+Math.cos(angle)*dist,0,P.pos.z+Math.sin(angle)*dist);
+  cat.pos.y=th(cat.pos.x,cat.pos.z);
+  cat.mesh.position.copy(cat.pos);cat.mesh.visible=true;
+  catHpBar.style.display='block';catHpFill.style.width='100%';catHpNum.textContent='50';
+  showPopup('\u{1F408} BOSS CAT APPEARS! Hit it 50 times!');
+}
+
+// ─── MULTIPLAYER ────────────────────────────────────────────────────────────
+let myPeer=null,conn=null,remoteConnected=false,gameStarted=false;
+const rawHash=window.location.hash.slice(1).replace(/[^a-z0-9]/gi,'').toUpperCase();
+const ROOM=rawHash.length>=4?rawHash:Math.random().toString(36).substr(2,6).toUpperCase();
+if(window.location.hash.slice(1).toUpperCase()!==ROOM)window.location.hash=ROOM;
+const SHARE_URL=window.location.href;
+const HOST_ID='mnky-'+ROOM.toLowerCase();
+document.getElementById('share-url').textContent=SHARE_URL;
+
+function initPeer(){
+  try{
+    myPeer=new Peer(HOST_ID,{debug:0});
+    myPeer.on('open',()=>{document.getElementById('peer-status').textContent='\u23F3 Waiting for a friend to join\u2026';});
+    myPeer.on('connection',c=>{if(!remoteConnected)setupConn(c);});
+    myPeer.on('error',e=>{if(e.type==='unavailable-id'){myPeer.destroy();joinAsClient();}else document.getElementById('peer-status').textContent='\u26A0 Net error. Try Play Solo.';});
+  }catch(e){document.getElementById('peer-status').textContent='Multiplayer unavailable. Play Solo.';}
+}
+function joinAsClient(){
+  try{
+    myPeer=new Peer(null,{debug:0});
+    myPeer.on('open',()=>{
+      document.getElementById('peer-status').textContent='\uD83D\uDD17 Connecting\u2026';
+      const c=myPeer.connect(HOST_ID,{reliable:true});
+      c.on('open',()=>setupConn(c));
+      c.on('error',()=>document.getElementById('peer-status').textContent='\u26A0 Could not connect. Try Play Solo.');
+      setTimeout(()=>{if(!remoteConnected&&!gameStarted){document.getElementById('peer-status').textContent='Timed out \u2014 playing solo.';startSolo();}},8000);
+    });
+    myPeer.on('error',()=>document.getElementById('peer-status').textContent='Multiplayer unavailable. Play Solo.');
+  }catch(e){document.getElementById('peer-status').textContent='Multiplayer unavailable. Play Solo.';}
+}
+initPeer();
+function setupConn(c){
+  conn=c;
+  function onOpen(){
+    remoteConnected=true;killsEl.style.display='block';
+    netEl.textContent='\uD83D\uDFE2 Connected';netEl.style.display='block';
+    setTimeout(()=>netEl.style.display='none',3000);
+    document.getElementById('overlay').style.display='none';
+    gameStarted=true;crosshairEl.style.display='block';inventoryEl.style.display='flex';
+    renderer.domElement.requestPointerLock();
+  }
+  if(c.open)onOpen();else c.on('open',onOpen);
+  c.on('data',handleRemoteData);
+  c.on('close',()=>{remoteConnected=false;remoteMk.root.position.set(9999,9999,9999);netEl.textContent='\uD83D\uDD34 Disconnected';netEl.style.display='block';setTimeout(()=>netEl.style.display='none',4000);});
+  c.on('error',()=>{remoteConnected=false;});
+}
+function handleRemoteData(d){
+  switch(d.type){
+    case 'move':remoteP.targetPos.set(d.x,d.y,d.z);remoteP.heading=d.heading;remoteP.walkPhase=d.walkPhase;remoteP.moving=d.moving;break;
+    case 'throw':{const pm=mkPoopMesh();scene.add(pm);pm.position.set(d.x,d.y,d.z);thrownPoops.push({mesh:pm,active:true,splatTimer:0,isRemote:true,vel:new THREE.Vector3(d.vx,d.vy,d.vz)});}break;
+    case 'die':die(false);break;
+    case 'i_died':remoteMk.root.visible=false;remoteP.alive=false;setTimeout(()=>{remoteMk.root.visible=true;remoteP.alive=true;remoteP.pos.set(0,th(0,0),0);remoteP.targetPos.set(0,th(0,0),0);},3600);break;
+  }
+}
+function sendData(d){if(conn&&conn.open)try{conn.send(d);}catch(e){}}
+function copyShareUrl(){navigator.clipboard.writeText(SHARE_URL).then(()=>{const btn=document.querySelector('.copy-btn');btn.textContent='\u2713 Copied!';setTimeout(()=>btn.textContent='\uD83D\uDCCB Copy',1800);}).catch(()=>document.getElementById('peer-status').textContent='Copy: '+SHARE_URL);}
+function startSolo(){gameStarted=true;document.getElementById('overlay').style.display='none';crosshairEl.style.display='block';inventoryEl.style.display='flex';killsEl.style.display='block';renderer.domElement.requestPointerLock();}
+
+// ─── INPUT ──────────────────────────────────────────────────────────────────
+const K={},JPK={};
+let locked=false,mdx=0,mdy=0,commandBuffer='';
+document.addEventListener('keydown',e=>{
+  if(!K[e.code])JPK[e.code]=true;
+  K[e.code]=true;
+  if(!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    if(e.key==='Enter'){
+      if(commandBuffer==='catz'){
+        if(!cat.alive){spawnCat();showPopup('\u{1F408} CAT SUMMONED!');}
+        else showPopup('\u{1F408} Boss cat already active!');
+      } else if(commandBuffer==='4865'){
+        if(hasReggieLitter){
+          reggieUnlimited=true;reggieLitterAmmo=Infinity;
+          document.getElementById('reggie-sub').textContent='UNLIMITED';
+          showPopup('\u{1F4A8} Reggie unlimited ammo!');
+        } else {
+          showPopup('\u{1F4A8} Pick up Reggie first!');
+        }
+      }
+      commandBuffer='';
+    } else if(/^[a-z0-9]$/i.test(e.key)){
+      commandBuffer=(commandBuffer+e.key.toLowerCase()).slice(-4);
+    } else if(e.code!=='ShiftLeft'&&e.code!=='ShiftRight'){
+      commandBuffer='';
+    }
+  }
+  if(e.code==='Space')e.preventDefault();
+  if(e.code==='Tab'){
+    e.preventDefault();
+    if(!gameStarted||isDead)return;
+    craftMenuOpen=!craftMenuOpen;
+    craftMenuEl.style.display=craftMenuOpen?'flex':'none';
+    if(craftMenuOpen){
+      document.getElementById('wood-count').textContent=woodCount;
+      document.getElementById('craft-armor-status').textContent='';
+      if(locked)document.exitPointerLock();
+    } else {
+      renderer.domElement.requestPointerLock();
+    }
+  }
+});
+document.addEventListener('keyup',e=>{K[e.code]=false;});
+document.addEventListener('mousemove',e=>{if(locked){mdx+=e.movementX;mdy+=e.movementY;}});
+document.addEventListener('mousedown',e=>{
+  if(e.button===0)mouseDown=true;
+  if(e.button===2){
+    e.preventDefault();
+    if(!locked||isDead||craftMenuOpen)return;
+    // Right-click = pick up poop (weapon 1)
+    if(currentWeapon===1&&!heldPoop&&!poopPickingUp){
+      poopPickingUp=true;poopPickTimer=.40;
+      showPopup('\u{1F4A9} Grabbing poop...');
+    }
+  }
+});
+document.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerlockchange',()=>{
+  locked=document.pointerLockElement===renderer.domElement;
+  if(!locked&&!gameStarted&&!craftMenuOpen)document.getElementById('overlay').style.display='flex';
+});
+document.addEventListener('click',()=>{
+  if(craftMenuOpen)return;
+  if(!locked){renderer.domElement.requestPointerLock();return;}
+  if(isDead)return;
+  if(currentWeapon===1&&heldPoop){
+    const throwDir=getAimDirection();
+    const pm=heldPoop;
+    const spawnPos=camera.position.clone().add(throwDir.clone().multiplyScalar(POOP_SPAWN_DIST));
+    pm.position.copy(spawnPos);
+    const vel=throwDir.clone().multiplyScalar(30);vel.y+=2.5;
+    thrownPoops.push({mesh:pm,active:true,splatTimer:0,isRemote:false,vel});
+    if(remoteConnected)sendData({type:'throw',x:pm.position.x,y:pm.position.y,z:pm.position.z,vx:vel.x,vy:vel.y,vz:vel.z});
+    heldPoop=null;poopUI.style.display='none';
+  } else if(currentWeapon===2&&hammerUnlocked&&!hammerSwinging){
+    hammerSwinging=true;hammerSwingT=0;hammerHitFired=false;
+  }
+});
+
+// ─── REGGIE LITTER FIRE ─────────────────────────────────────────────────────
+function fireReggieLitter(){
+
+  if(!hasReggieLitter||reggieLitterAmmo<=0)return;
+  if(!reggieUnlimited)reggieLitterAmmo--;
+  if(reggieUnlimited)document.getElementById('reggie-sub').textContent='UNLIMITED';
+  else if(reggieLitterAmmo<=0){
+    hasReggieLitter=false;currentWeapon=1;updateInventoryUI();
+    document.getElementById('slot3').classList.add('locked');
+    document.getElementById('reggie-sub').textContent='Cat drop';
+    showPopup('\u{1F4A8} Reggie Litter empty!');
+    return;
+  } else {
+    document.getElementById('reggie-sub').textContent=reggieLitterAmmo+' left';
+  }
+  const throwDir=getAimDirection();
+  const spawnPos=camera.position.clone().add(throwDir.clone().multiplyScalar(POOP_SPAWN_DIST));
+  const right=new THREE.Vector3(-throwDir.z,0,throwDir.x).normalize();
+  for(let s=-2;s<=2;s++){
+    const pm=mkPoopMesh();
+    // Make reggie litter red-tinted
+    pm.children.forEach(c=>{if(c.material)c.material=REGGIE_MAT;});
+    scene.add(pm);
+    pm.position.set(spawnPos.x+right.x*s*.42,spawnPos.y,spawnPos.z+right.z*s*.42);
+    const vel=throwDir.clone().multiplyScalar(42);vel.y+=1;
+    vel.x+=right.x*s*1.8;vel.z+=right.z*s*1.8;
+    thrownPoops.push({mesh:pm,active:true,splatTimer:0,isRemote:false,vel});
+    if(remoteConnected)sendData({type:'throw',x:pm.position.x,y:pm.position.y,z:pm.position.z,vx:vel.x,vy:vel.y,vz:vel.z});
+  }
+  reggieLitterCooldown=0.09;
+}
+
+// ─── ANIMATION HELPER ───────────────────────────────────────────────────────
+function animateMk(m,walkPhase,moving,grounded,pickingUp,isClimbing,swingT){
+  const sw=Math.sin(walkPhase),mv=(moving&&grounded)?1:0;
+  if(swingT>=0){
+    let armAngle=swingT<0.22?-(swingT/0.22)*2.5:-2.5+((swingT-0.22)/0.78)*5.2;
+    m.tg.rotation.x=Math.min(.55,Math.max(-.42,armAngle*.12));
+    m.tg.position.y=1.55+Math.max(0,Math.sin(swingT*Math.PI)*.35);
+    m.leftShoulder.rotation.x=armAngle;m.rightShoulder.rotation.x=armAngle;
+    m.leftShoulder.rotation.z=-.20;m.rightShoulder.rotation.z=.20;
+    m.leftElbow.rotation.x=Math.max(0,-armAngle*.30);m.rightElbow.rotation.x=Math.max(0,-armAngle*.30);
+    m.leftThigh.rotation.x=0;m.rightThigh.rotation.x=0;m.leftShin.rotation.x=.28;m.rightShin.rotation.x=.28;return;
+  }
+  if(pickingUp){
+    m.tg.rotation.x=.85;m.tg.position.y=1.55;
+    m.leftShoulder.rotation.x=.6;m.rightShoulder.rotation.x=.6;
+    m.leftShoulder.rotation.z=0;m.rightShoulder.rotation.z=0;
+    m.leftThigh.rotation.z=0;m.rightThigh.rotation.z=0;return;
+  }
+  if(isClimbing){
+    const ct=Math.sin(walkPhase*2.5);
+    m.tg.rotation.x=-.24;m.tg.position.y=1.55;
+    m.leftShoulder.rotation.x=-1.95+ct*.80;m.rightShoulder.rotation.x=-1.95-ct*.80;
+    m.leftShoulder.rotation.z=-.38;m.rightShoulder.rotation.z=.38;
+    m.leftElbow.rotation.x=.58;m.rightElbow.rotation.x=.58;
+    m.leftThigh.rotation.x=.88-ct*.48;m.rightThigh.rotation.x=.88+ct*.48;
+    m.leftThigh.rotation.z=.48;m.rightThigh.rotation.z=-.48;
+    m.leftShin.rotation.x=.70;m.rightShin.rotation.x=.70;return;
+  }
+  m.leftThigh.rotation.z=0;m.rightThigh.rotation.z=0;
+  m.leftShoulder.rotation.z=0;m.rightShoulder.rotation.z=0;
+  const idleOff=(mv===0)?Math.sin(walkPhase*.8)*.015:0;
+  m.tg.rotation.x=.26+sw*mv*.07;m.tg.position.y=1.55+Math.abs(sw)*mv*.10+idleOff;
+  m.leftThigh.rotation.x=sw*mv*.82;m.rightThigh.rotation.x=-sw*mv*.82;
+  m.leftShin.rotation.x=Math.max(0,-sw*mv*.58);m.rightShin.rotation.x=Math.max(0,sw*mv*.58);
+  m.leftShoulder.rotation.x=-sw*mv*.90-.15;m.rightShoulder.rotation.x=sw*mv*.90-.15;
+  m.leftElbow.rotation.x=.28+Math.max(0,sw)*mv*.22;m.rightElbow.rotation.x=.28+Math.max(0,-sw)*mv*.22;
+  if(!grounded){m.leftThigh.rotation.x=m.rightThigh.rotation.x=-.42;m.leftShin.rotation.x=m.rightShin.rotation.x=.95;m.leftShoulder.rotation.x=m.rightShoulder.rotation.x=-.92;m.leftElbow.rotation.x=m.rightElbow.rotation.x=.60;}
+}
+
+// ─── MAIN LOOP ──────────────────────────────────────────────────────────────
+const GRAVITY=-22,JUMP_V=11,WALK_S=5.5,RUN_S=11;
+const clock=new THREE.Clock();
+let lastSync=0;
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05);
+  if(!gameStarted){renderer.render(scene,camera);return;}
+
+  if(locked&&!craftMenuOpen){P.heading-=mdx*.0022;P.pitch=Math.max(-.55,Math.min(.78,P.pitch+mdy*.0022));}
+  mdx=mdy=0;
+
+  if(isDead){deathTimer-=dt;if(deathTimer<=0)respawn();renderer.render(scene,camera);return;}
+
+  // Game timer → boss spawn at 5 min
+  gameTimer+=dt;
+  if(!cat.alive&&gameTimer>=nextCatSpawnTime)spawnCat();
+
+  // Food / HP drain
+  food=Math.max(0,food-dt*.9);
+  if(food<=0)health=Math.max(0,health-dt*1.8);
+  if(health<=0){die(false);renderer.render(scene,camera);return;}
+  hpBar.style.width=health+'%';foodBar.style.width=food+'%';
+  spBar.style.width=sprintEnergy+'%';
+
+  // Banana respawn
+  for(const t of treeData)if(t.collected){t.respawnTimer-=dt;if(t.respawnTimer<=0){t.collected=false;t.bunchGroup.visible=true;}}
+
+  // Pickup item rotation
+  for(const w of woodPickups)if(!w.pickedUp)w.mesh.rotation.y+=dt*1.6;
+  for(const a of armorDrops)if(!a.pickedUp)a.mesh.rotation.y+=dt*1.2;
+  for(const r of reggieLitterDrops)if(!r.pickedUp)r.mesh.rotation.y+=dt*2.4;
+
+  // Poop pick-up timer
+  if(poopPickingUp){poopPickTimer-=dt;if(poopPickTimer<=0){poopPickingUp=false;heldPoop=mkPoopMesh();scene.add(heldPoop);poopUI.style.display='block';showPopup('\u{1F4A9} Aimed \u2014 Click to throw!');}}
+
+  // Key handling
+  if(JPK.KeyG){
+    if(!climbing){const n=findNearestTree(4.2);if(n&&!n.broken){climbing=true;climbTree=n;climbAngle=Math.atan2(P.pos.x-n.x,P.pos.z-n.z);climbProgress=Math.max(0,Math.min(1,(P.pos.y-n.baseY)/n.height));showPopup('\u{1F334} Climbing!');}}
+    else{climbing=false;P.vel.y=4;}
+  }
+  if(JPK.Digit1){currentWeapon=1;updateInventoryUI();}
+  if(JPK.Digit2&&hammerUnlocked){currentWeapon=2;updateInventoryUI();}
+  if(JPK.Digit3&&hasReggieLitter){currentWeapon=3;updateInventoryUI();}
+  if(JPK.KeyE){
+    let picked=false;
+    for(const r of reggieLitterDrops){if(!r.pickedUp&&P.pos.distanceTo(r.mesh.position)<4){r.pickedUp=true;r.mesh.visible=false;hasReggieLitter=true;reggieUnlimited=false;reggieLitterAmmo=50;document.getElementById('slot3').classList.remove('locked');document.getElementById('reggie-sub').textContent='50 left';showPopup('\u{1F4A8} REGGIE LITTER! Hold LMB to spray!');picked=true;break;}}
+    if(!picked)for(const w of woodPickups){if(!w.pickedUp&&P.pos.distanceTo(w.mesh.position)<3.8){w.pickedUp=true;w.mesh.visible=false;woodCount++;document.getElementById('wood-count').textContent=woodCount;showPopup('\u{1FAA8} Wood collected! ('+woodCount+') TAB\u2192Craft');picked=true;break;}}
+    if(!picked)for(const a of armorDrops){if(!a.pickedUp&&!hasArmor&&P.pos.distanceTo(a.mesh.position)<3.8){a.pickedUp=true;a.mesh.visible=false;hasArmor=true;armorHp=2;updateArmorUI();showPopup('\u{1FAA8} Armor equipped!');picked=true;break;}}
+  }
+  for(const k in JPK)delete JPK[k];
+
+  // Reggie litter auto-fire (hold LMB)
+  if(currentWeapon===3&&hasReggieLitter&&mouseDown&&locked&&!craftMenuOpen){
+    reggieLitterCooldown-=dt;
+    if(reggieLitterCooldown<=0)fireReggieLitter();
+  } else {
+    reggieLitterCooldown=Math.max(0,reggieLitterCooldown-dt);
+  }
+
+  // MOVEMENT
+  if(climbing&&climbTree){
+    if(climbTree.broken){climbing=false;P.vel.y=2;}
+    else{
+      const cOff=climbTree.trunkR+0.5;
+      P.pos.x=climbTree.x+Math.sin(climbAngle)*cOff;P.pos.z=climbTree.z+Math.cos(climbAngle)*cOff;
+      P.vel.set(0,0,0);P.moving=false;
+      if(K.KeyW||K.ArrowUp)climbProgress=Math.min(1,climbProgress+dt*.52);
+      if(K.KeyS||K.ArrowDown)climbProgress=Math.max(0,climbProgress-dt*.52);
+      P.pos.y=climbTree.baseY+climbProgress*climbTree.height;P.grounded=false;
+      if(climbProgress>=.97&&!climbTree.collected)collectBanana(climbTree);
+      if(K.Space){climbing=false;P.vel.y=6;P.vel.x=-Math.sin(P.heading)*3;P.vel.z=-Math.cos(P.heading)*3;}
+    }
+  } else {
+    // Sprint with cooldown/exhaustion
+    const wantRun=K.ShiftLeft||K.ShiftRight;
+    if(sprintEnergy<=0)sprintExhausted=true;
+    if(sprintExhausted&&sprintEnergy>=30)sprintExhausted=false;
+    const actuallyRunning=wantRun&&!sprintExhausted;
+    if(actuallyRunning)sprintEnergy=Math.max(0,sprintEnergy-8*dt);
+    else sprintEnergy=Math.min(100,sprintEnergy+12*dt);
+    const spd=actuallyRunning?RUN_S:WALK_S;
+    let mf=0,mr=0;
+    if(K.KeyW||K.ArrowUp)mf=1;if(K.KeyS||K.ArrowDown)mf=-1;
+    if(K.KeyA||K.ArrowLeft)mr=-1;if(K.KeyD||K.ArrowRight)mr=1;
+    const ml=Math.hypot(mf,mr);if(ml>0){mf/=ml;mr/=ml;}
+    const sh=Math.sin(P.heading),ch=Math.cos(P.heading);
+    P.vel.x=(mf*sh-mr*ch)*spd;P.vel.z=(mf*ch+mr*sh)*spd;P.moving=ml>0;
+    if(K.Space&&P.grounded){P.vel.y=JUMP_V;P.grounded=false;}
+    P.vel.y+=GRAVITY*dt;P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;P.pos.y+=P.vel.y*dt;
+    const gy=th(P.pos.x,P.pos.z);
+    if(P.pos.y<=gy){P.pos.y=gy;P.vel.y=0;P.grounded=true;}else P.grounded=false;
+    for(const t of treeData){if(t.broken)continue;const dx=P.pos.x-t.x,dz=P.pos.z-t.z,d2=dx*dx+dz*dz;if(d2<t.trunkR*t.trunkR&&d2>.001){const d=Math.sqrt(d2),push=t.trunkR-d;P.pos.x+=(dx/d)*push;P.pos.z+=(dz/d)*push;}}
+    const bd2=P.pos.x**2+P.pos.z**2;if(bd2>380**2){const bd=Math.sqrt(bd2),ps=(bd-380)*3;P.vel.x-=(P.pos.x/bd)*ps*dt;P.vel.z-=(P.pos.z/bd)*ps*dt;}
+  }
+
+  // NPC AI
+  for(const npc of npcMonkeys){
+    if(!npc.alive){npc.respawnTimer-=dt;if(npc.respawnTimer<=0){npc.alive=true;npc.mesh.root.visible=true;const a=Math.random()*Math.PI*2,d=18+Math.random()*70;const nx2=Math.cos(a)*d,nz2=Math.sin(a)*d;npc.pos.set(nx2,th(nx2,nz2),nz2);}continue;}
+    npc.wanderTimer-=dt;
+    if(npc.wanderTimer<=0){npc.wanderTimer=2+Math.random()*4;npc.wanderAngle=npc.heading+(Math.random()-.5)*Math.PI*1.6;}
+    npc.heading+=(npc.wanderAngle-npc.heading)*dt*1.8;
+    npc.pos.x+=Math.sin(npc.heading)*2.2*dt;npc.pos.z+=Math.cos(npc.heading)*2.2*dt;
+    npc.pos.y=th(npc.pos.x,npc.pos.z);
+    if(npc.pos.x**2+npc.pos.z**2>180**2)npc.heading+=Math.PI*.4;
+    npc.walkPhase+=dt*5;
+    animateMk(npc.mesh,npc.walkPhase,true,true,false,false,-1);
+    npc.mesh.root.position.copy(npc.pos);npc.mesh.root.rotation.y=npc.heading;
+  }
+
+  // CAT BOSS AI
+  if(cat.alive){
+    cat.attackCooldown=Math.max(0,cat.attackCooldown-dt);
+    cat.walkPhase+=dt*2.8;
+    const distToPlayer=cat.pos.distanceTo(P.pos);
+
+    if(cat.state==='wander'){
+      cat.wanderTimer-=dt;
+      if(cat.wanderTimer<=0){cat.wanderTimer=2+Math.random()*3;cat.wanderAngle=cat.heading+(Math.random()-.5)*Math.PI;}
+      cat.heading+=(cat.wanderAngle-cat.heading)*dt*1.1;
+      cat.pos.x+=Math.sin(cat.heading)*6*dt;cat.pos.z+=Math.cos(cat.heading)*6*dt;
+      cat.pos.y=th(cat.pos.x,cat.pos.z);
+      if(distToPlayer<60)cat.state='chase';
+    }
+    else if(cat.state==='chase'){
+      const dx=P.pos.x-cat.pos.x,dz=P.pos.z-cat.pos.z;
+      cat.heading=Math.atan2(dx,dz);
+      cat.pos.x+=Math.sin(cat.heading)*10*dt;cat.pos.z+=Math.cos(cat.heading)*10*dt;
+      cat.pos.y=th(cat.pos.x,cat.pos.z);
+      if(distToPlayer>90)cat.state='wander';
+      if(distToPlayer<7&&cat.attackCooldown<=0){cat.state='grab';cat.grabTimer=1.6;showPopup('\u{1F631} CAT IS GRABBING YOU! RUN!');}
+      // Grab remote player too
+      if(remoteConnected&&remoteP.alive&&cat.pos.distanceTo(remoteP.pos)<7&&cat.attackCooldown<=0){
+        sendData({type:'die'});cat.attackCooldown=5;
+      }
+    }
+    else if(cat.state==='grab'){
+      cat.grabTimer-=dt;
+      cameraShake=Math.max(cameraShake,1.2);
+      if(cat.grabTimer<=0){
+        die(true); // bypasses armor
+        cat.attackCooldown=7;cat.state='wander';
+      }
+    }
+
+    cat.mesh.position.set(cat.pos.x,cat.pos.y+Math.sin(cat.walkPhase)*.18,cat.pos.z);
+    cat.mesh.rotation.y=cat.heading;
+    catHpFill.style.width=(cat.hp/cat.maxHp*100)+'%';
+    catHpNum.textContent=cat.hp;
+  }
+
+  // POOP PHYSICS & HIT DETECTION
+  for(let i=thrownPoops.length-1;i>=0;i--){
+    const p=thrownPoops[i];
+    if(!p.active){p.splatTimer-=dt;if(p.splatTimer<=0){scene.remove(p.mesh);thrownPoops.splice(i,1);}continue;}
+    p.vel.y+=GRAVITY*dt;
+    p.mesh.position.x+=p.vel.x*dt;p.mesh.position.y+=p.vel.y*dt;p.mesh.position.z+=p.vel.z*dt;
+    p.mesh.rotation.x+=8*dt;p.mesh.rotation.z+=5*dt;
+    let hit=false;
+
+    // vs remote player (hitbox 3.2)
+    if(!p.isRemote&&remoteConnected&&remoteP.alive&&p.mesh.position.distanceTo(remoteP.pos)<3.2){
+      sendData({type:'die'});localKills++;checkKillUnlock();showPopup('\u{1F4A9} SPLAT! Enemy killed!');hit=true;
+    }
+    // vs local player from remote poop
+    if(p.isRemote&&!isDead&&p.mesh.position.distanceTo(P.pos)<3.2){die(false);hit=true;}
+    // vs NPCs (hitbox 3.2)
+    if(!p.isRemote&&!hit){
+      for(const npc of npcMonkeys){
+        if(npc.alive&&p.mesh.position.distanceTo(npc.pos)<3.2){
+          npc.alive=false;npc.respawnTimer=8;npc.mesh.root.visible=false;
+          localKills++;checkKillUnlock();showPopup('\u{1F4A9} SPLAT! +1 Kill!');hit=true;break;
+        }
+      }
+    }
+    // vs CAT BOSS (big hitbox 10 units, scaled cat is large)
+    if(cat.alive&&!hit&&p.mesh.position.distanceTo(cat.pos)<10){
+      cat.hp--;hit=true;
+      if(cat.hp<=0){
+        cat.alive=false;cat.mesh.visible=false;catHpBar.style.display='none';
+        // Drop reggie litter
+        const rl=mkReggieLitterPickupMesh();
+        rl.position.set(cat.pos.x,th(cat.pos.x,cat.pos.z)+0.5,cat.pos.z);
+        scene.add(rl);reggieLitterDrops.push({mesh:rl,pickedUp:false});
+        showPopup('\u{1F408} CAT DEFEATED! Press E near the drop!');
+        localKills+=10;checkKillUnlock();
+      } else if(cat.hp%10===0){showPopup('\u{1F408} Cat HP: '+cat.hp+'/50');}
+    }
+    // vs TREES (break tree with 5 poop hits)
+    if(!hit){
+      for(const t of treeData){
+        if(t.broken)continue;
+        const dx=p.mesh.position.x-t.x,dz=p.mesh.position.z-t.z;
+        const dist2=dx*dx+dz*dz;
+        const hitR=t.trunkR+0.9;
+        if(dist2<hitR*hitR&&p.mesh.position.y>t.baseY&&p.mesh.position.y<t.baseY+t.height+2){
+          t.hits++;hit=true;
+          if(t.hits>=t.maxHits){
+            t.broken=true;t.group.visible=false;
+            if(!t.woodPickup){
+              const wm=mkWoodMesh();wm.position.set(t.x,t.baseY+0.3,t.z);
+              scene.add(wm);t.woodPickup={mesh:wm,pickedUp:false};woodPickups.push(t.woodPickup);
+            }
+            showPopup('\u{1F334} Tree destroyed! Press E for wood!');
+          } else {
+            showPopup('\u{1F334} Tree hit: '+(t.maxHits-t.hits)+' more hits to break');
+          }
+          break;
+        }
+      }
+    }
+
+    if(hit||p.mesh.position.y<=th(p.mesh.position.x,p.mesh.position.z)+.1){
+      p.mesh.position.y=th(p.mesh.position.x,p.mesh.position.z)+.05;
+      p.mesh.scale.set(3.2,.12,3.2);p.mesh.rotation.set(0,Math.random()*Math.PI*2,0);
+      p.active=false;p.splatTimer=8;
+    }
+  }
+
+  // Held poop follows hand
+  if(heldPoop&&currentWeapon===1){
+    const ha=P.heading-.65;
+    heldPoop.position.set(P.pos.x+Math.sin(ha)*.72,P.pos.y+1.38,P.pos.z+Math.cos(ha)*.72);
+    heldPoop.rotation.y+=dt*1.8;
+  }
+
+  // Hammer swing
+  if(hammerSwinging){
+    hammerSwingT=Math.min(1,hammerSwingT+dt/0.58);
+    if(hammerSwingT>=0.78&&!hammerHitFired){
+      hammerHitFired=true;cameraShake=1.3;showPopup('\u{1F4A5} EARTHQUAKE!');
+      if(remoteConnected&&remoteP.alive&&P.pos.distanceTo(remoteP.pos)<9){sendData({type:'die'});localKills++;checkKillUnlock();showPopup('\u{1F528} SMASHED! Enemy killed!');}
+      for(const npc of npcMonkeys){if(npc.alive&&P.pos.distanceTo(npc.pos)<9){npc.alive=false;npc.respawnTimer=8;npc.mesh.root.visible=false;localKills++;checkKillUnlock();}}
+    }
+    if(hammerSwingT>=1){hammerSwinging=false;hammerSwingT=0;hammerHitFired=false;}
+  }
+  if(hammerMesh){
+    hammerMesh.visible=(currentWeapon===2&&hammerUnlocked&&!isDead);
+    if(hammerMesh.visible){
+      if(hammerSwinging){
+        hammerMesh.position.set(.10,-1.22,.18);
+        hammerMesh.rotation.y=Math.PI/2;
+        hammerMesh.rotation.z=-1.18;
+        hammerMesh.rotation.x=.35+Math.sin(hammerSwingT*Math.PI)*.9;
+      } else {
+        hammerMesh.position.set(.06,-1.28,.08);
+        hammerMesh.rotation.y=Math.PI/2;
+        hammerMesh.rotation.z=-1.34;
+        hammerMesh.rotation.x=.12;
+      }
+    }
+  }
+
+  // Local monkey animation
+  const walkSpd=(K.ShiftLeft||K.ShiftRight)?9.5:5.5;
+  if(P.moving&&P.grounded)P.walkPhase+=dt*walkSpd;
+  P.idlePhase+=dt*1.3;
+  animateMk(mk,P.walkPhase,P.moving,P.grounded,poopPickingUp,climbing,hammerSwinging?hammerSwingT:-1);
+  mk.hg.rotation.x=-P.pitch*.28;
+  mk.root.rotation.z=Math.cos(P.walkPhase)*((P.moving&&P.grounded)?1:0)*.045;
+  mk.root.position.copy(P.pos);
+  mk.root.rotation.y=climbing?(climbAngle+Math.PI):P.heading;
+
+  // Remote monkey
+  if(remoteConnected){
+    remoteP.pos.lerp(remoteP.targetPos,Math.min(1,dt*12));
+    remoteMk.root.position.copy(remoteP.pos);remoteMk.root.rotation.y=remoteP.heading;
+    animateMk(remoteMk,remoteP.walkPhase,remoteP.moving,true,false,false,-1);
+    const now=performance.now();
+    if(now-lastSync>50){lastSync=now;sendData({type:'move',x:P.pos.x,y:P.pos.y,z:P.pos.z,heading:P.heading,walkPhase:P.walkPhase,moving:P.moving});}
+  }
+
+  // HINTS
+  if(climbing){
+    hintEl.style.display='block';
+    hintEl.textContent=climbProgress>=.95&&!climbTree.collected?'\u{1F34C} Get banana! (W)':'W/S\xB7Climb  SPACE\xB7Jump off  G\xB7Let go';
+  } else {
+    let nearPickup=false;
+    for(const r of reggieLitterDrops){if(!r.pickedUp&&P.pos.distanceTo(r.mesh.position)<4){hintEl.style.display='block';hintEl.textContent='\u{1F4A8} Press E \u2014 Reggie Litter drop!';nearPickup=true;break;}}
+    if(!nearPickup)for(const w of woodPickups){if(!w.pickedUp&&P.pos.distanceTo(w.mesh.position)<4){hintEl.style.display='block';hintEl.textContent='\u{1FAA8} Press E \u2014 Wood log!';nearPickup=true;break;}}
+    if(!nearPickup)for(const a of armorDrops){if(!a.pickedUp&&!hasArmor&&P.pos.distanceTo(a.mesh.position)<4){hintEl.style.display='block';hintEl.textContent='\u{1FAA8} Press E \u2014 Armor drop!';nearPickup=true;break;}}
+    if(!nearPickup){const n=findNearestTree(4.2);hintEl.style.display=(n&&!n.broken)?'block':'none';if(n&&!n.broken)hintEl.textContent='\u{1F334} Press G to climb!';}
+  }
+
+  sun.target.position.set(P.pos.x,P.pos.y,P.pos.z);sun.target.updateMatrixWorld();
+
+  // FORTNITE OVER-SHOULDER CAMERA
+  const CD=7.0;
+  const rightX=Math.cos(P.heading);
+  const rightZ=-Math.sin(P.heading);
+  const shoulderOff=-2.35;
+  const camX=P.pos.x-Math.sin(P.heading)*CD*Math.cos(P.pitch)+rightX*shoulderOff;
+  const camZ=P.pos.z-Math.cos(P.heading)*CD*Math.cos(P.pitch)+rightZ*shoulderOff;
+  const camY=P.pos.y+3.50+Math.sin(P.pitch)*CD;
+  camera.position.set(camX,Math.max(camY,th(camX,camZ)+.7),camZ);
+  // Look forward along crosshair direction (far point, not at character)
+  const lookDist=80;
+  const lookX=camera.position.x+Math.sin(P.heading)*lookDist*Math.cos(P.pitch);
+  const lookY=camera.position.y-Math.sin(P.pitch)*lookDist;
+  const lookZ=camera.position.z+Math.cos(P.heading)*lookDist*Math.cos(P.pitch);
+  // Nudge the lookAt point laterally so the monkey appears left of the crosshair.
+  // Make this configurable at runtime from the console via `window.MONKEY_SHIFT`.
+  const lookLateral = (typeof window.MONKEY_SHIFT === 'number') ? window.MONKEY_SHIFT : 4.3;
+  const lookXadj = lookX + rightX * lookLateral;
+  const lookZadj = lookZ + rightZ * lookLateral;
+  camera.lookAt(lookXadj,lookY,lookZadj);
+
+  if(cameraShake>0.02){
+    camera.position.x+=(Math.random()-.5)*cameraShake*.5;
+    camera.position.y+=(Math.random()-.5)*cameraShake*.22;
+    camera.position.z+=(Math.random()-.5)*cameraShake*.5;
+    cameraShake*=0.78;
+  }
+  renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
